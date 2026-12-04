@@ -1,19 +1,15 @@
-# v1.6.2
+# v1.7.0
 
-> 2026.11.28
+> 2026.12.05
 
 ## 主要内容
 
-- **版本适配**
-    - 适配国际服 1.7.0 的「檔案下載」弹窗、下载进度、登录后的事件座标提示及「異世界像素」活动提示（@[ZerooNight](https://github.com/ZerooNight)）
-- **新增选项**
-    - 国际服繁中「启动游戏」新增「关闭模拟器广告」开关，默认关闭，用于处理 MuMu 国际版覆盖在游戏上方的全屏广告（@[ZerooNight](https://github.com/ZerooNight)）
+- **更新适配**
+    - ⚖️有罪！英雄审判日
 - **问题修复**
-    - 修复圣团巡礼及返回主界面时可能卡在角色剧情或亲密度弹窗的问题（@[ZerooNight](https://github.com/ZerooNight)）
-    - 修复巅峰对决选择对手后点击未生效时任务超时的问题，增加等待及重选处理（@[ZerooNight](https://github.com/ZerooNight)）
-    - 修复农场视察奖励弹窗未及时关闭时无法继续获取宠物萝卜或派遣跑腿的问题（@[ZerooNight](https://github.com/ZerooNight)）
-    - 修复国际服繁中启动时跳转到 Google Play 商店、服务器设定载入过久导致任务失败的问题，增加回到游戏及有限重启处理（@[ZerooNight](https://github.com/ZerooNight)）
-    - 修复国际服繁中装备材料关卡「移動」按钮无法识别的问题，并在关卡选择日志中显示识别到的星数（@[ZerooNight](https://github.com/ZerooNight)）
+    - 修复国际服繁中登录后播放新内容介绍动画时未能识别右上角「SKIP」按钮导致启动超时的问题（@[ZerooNight](https://github.com/ZerooNight)）
+    - 修复国际服繁中资源下载完成后停留在「馬上出發！」画面未能自动点击进入游戏的问题（@[ZerooNight](https://github.com/ZerooNight)）
+    - 修复国际服繁中圣团巡礼点击世界树直接弹出额外奖励、关闭后返回教团总览导致无法继续收获世界树的问题（@[ZerooNight](https://github.com/ZerooNight)）
 
 > 更多日志与累积更新请查看 [Github Release](https://github.com/kqcoxn/MaaDuDuL/releases)
 

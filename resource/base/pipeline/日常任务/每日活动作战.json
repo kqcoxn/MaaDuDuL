@@ -3,13 +3,13 @@
         "$__mpe_code": {
             "prefix": "每日活动作战",
             "coordinateMode": "absolute-v1",
-            "lastSyncTime": 1795079611032,
+            "lastSyncTime": 1796410046473,
             "isModifiedExternally": false,
             "isDeleted": false,
-            "filePath": "D:\\_Projects\\MaaDuDuL\\resource\\base\\pipeline\\日常任务\\每日活动作战.json",
+            "filePath": "/Users/kqcoxn/_Programs/MaaDuDuL/.local/mfaa-backups/MFAAvalonia-20261201T143439456623Z/resource/base/pipeline/日常任务/每日活动作战.json",
             "savedViewport": {
-                "x": -5821,
-                "y": -292,
+                "x": -6314,
+                "y": -1192,
                 "zoom": 1.06
             },
             "filename": "每日活动作战",
@@ -19,8 +19,8 @@
     "$__mpe_external_返回主界面_每日活动作战": {
         "$__mpe_code": {
             "position": {
-                "x": 8195,
-                "y": 1183
+                "x": 6939,
+                "y": 1296
             }
         }
     },
@@ -36,14 +36,13 @@
         "action": {
             "type": "Click"
         },
-        "post_delay": 1500,
         "next": [
             "每日活动作战_检查结束"
         ],
         "$__mpe_code": {
             "position": {
-                "x": 6391,
-                "y": 514
+                "x": 6393,
+                "y": 455
             }
         }
     },
@@ -52,10 +51,10 @@
             "type": "OCR",
             "param": {
                 "roi": [
-                    9,
-                    135,
-                    1262,
-                    577
+                    134,
+                    503,
+                    143,
+                    75
                 ],
                 "expected": [
                     "成就"
@@ -67,7 +66,7 @@
             "type": "Click"
         },
         "focus": {
-            "Node.Recognition.Succeeded": "> 检查剩余需求次数"
+            "Node.Recognition.Succeeded": " > 检查剩余需求次数"
         },
         "next": [
             "每日活动作战_确保进入成就界面",
@@ -111,10 +110,10 @@
             "type": "OCR",
             "param": {
                 "roi": [
-                    31,
-                    484,
-                    1232,
-                    230
+                    9,
+                    136,
+                    1066,
+                    566
                 ],
                 "expected": [
                     "梦境之地",
@@ -144,7 +143,7 @@
                     208
                 ],
                 "template": [
-                    "activity/entry/sub.png"
+                    "activity/entry/odyssey.png"
                 ]
             }
         },
@@ -160,12 +159,12 @@
             }
         },
         "focus": {
-            "Node.Recognition.Succeeded": "> 切换至指定活动"
+            "Node.Recognition.Succeeded": " > 切换至指定活动"
         },
         "$__mpe_code": {
             "position": {
-                "x": 4941,
-                "y": 832
+                "x": 4944,
+                "y": 791
             }
         }
     },
@@ -192,8 +191,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 7478,
-                "y": 852
+                "x": 5609,
+                "y": 1083
             }
         }
     },
@@ -201,12 +200,12 @@
         "pre_delay": 0,
         "post_delay": 0,
         "focus": {
-            "Node.Recognition.Starting": "> 今日已进行活动"
+            "Node.Recognition.Starting": " > 今日已进行活动"
         },
         "$__mpe_code": {
             "position": {
-                "x": 4940,
-                "y": 1169
+                "x": 4944,
+                "y": 1132
             }
         }
     },
@@ -245,15 +244,15 @@
         },
         "post_delay": 0,
         "focus": {
-            "Node.Recognition.Starting": "> 今日活动已完成！"
+            "Node.Recognition.Starting": " > 今日活动已完成！"
         },
         "next": [
             "每日活动作战_领取奖励结束"
         ],
         "$__mpe_code": {
             "position": {
-                "x": 7663,
-                "y": 1179
+                "x": 6407,
+                "y": 1292
             }
         }
     },
@@ -277,28 +276,6 @@
             }
         }
     },
-    "每日活动作战_成就分页": {
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    500,
-                    88,
-                    770,
-                    52
-                ],
-                "expected": [
-                    "成就"
-                ]
-            }
-        },
-        "$__mpe_code": {
-            "position": {
-                "x": 6456,
-                "y": 278
-            }
-        }
-    },
     "每日活动作战_战斗开始": {
         "pre_delay": 0,
         "post_delay": 0,
@@ -307,8 +284,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 6935,
-                "y": 526
+                "x": 5324,
+                "y": 828
             }
         }
     },
@@ -320,8 +297,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 8821,
-                "y": 527
+                "x": 6914,
+                "y": 835
             }
         }
     },
@@ -365,8 +342,8 @@
             "type": "Click",
             "param": {
                 "target": [
-                    387,
-                    387,
+                    259,
+                    555,
                     1,
                     1
                 ]
@@ -377,28 +354,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 8025,
-                "y": 526
-            }
-        }
-    },
-    "每日活动作战_检查关卡成就": {
-        "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "check_activity_achievement"
-            }
-        },
-        "next": [
-            "每日活动作战_检查当前进度"
-        ],
-        "on_error": [
-            "每日活动作战_跳过作战"
-        ],
-        "$__mpe_code": {
-            "position": {
-                "x": 5863,
-                "y": 745
+                "x": 6118,
+                "y": 834
             }
         }
     },
@@ -413,7 +370,7 @@
                     83
                 ],
                 "expected": [
-                    "机智的女仆生活"
+                    "英雄审判日"
                 ]
             }
         },
@@ -446,8 +403,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 6128,
-                "y": 511
+                "x": 6122,
+                "y": 457
             }
         }
     },
@@ -460,7 +417,7 @@
         "$__mpe_code": {
             "position": {
                 "x": 6657,
-                "y": 524
+                "y": 458
             }
         }
     },
@@ -481,57 +438,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 7389,
-                "y": 1179
-            }
-        }
-    },
-    "每日活动作战_每日任务分页": {
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    500,
-                    88,
-                    770,
-                    52
-                ],
-                "expected": [
-                    "每日任务"
-                ]
-            }
-        },
-        "$__mpe_code": {
-            "position": {
-                "x": 6720,
-                "y": 282
-            }
-        }
-    },
-    "每日活动作战_确保关卡列表": {
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    6,
-                    4,
-                    439,
-                    132
-                ],
-                "expected": [
-                    "活动关卡列表"
-                ]
-            }
-        },
-        "pre_delay": 800,
-        "post_delay": 1000,
-        "next": [
-            "每日活动作战_确保微微辣"
-        ],
-        "$__mpe_code": {
-            "position": {
-                "x": 7475,
-                "y": 522
+                "x": 6133,
+                "y": 1292
             }
         }
     },
@@ -540,27 +448,21 @@
             "type": "OCR",
             "param": {
                 "roi": [
-                    786,
-                    627,
-                    186,
-                    79
+                    610,
+                    609,
+                    257,
+                    105
                 ],
                 "expected": [
                     "微微辣"
-                ]
+                ],
+                "order_by": "Vertical",
+                "index": -1
             }
         },
         "pre_delay": 800,
         "action": {
-            "type": "Click",
-            "param": {
-                "target": [
-                    870,
-                    667,
-                    1,
-                    1
-                ]
-            }
+            "type": "Click"
         },
         "repeat": 2,
         "repeat_delay": 800,
@@ -570,8 +472,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 7751,
-                "y": 522
+                "x": 5858,
+                "y": 829
             }
         }
     },
@@ -629,28 +531,6 @@
             }
         }
     },
-    "每日活动作战_识别成就": {
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    505,
-                    150,
-                    760,
-                    450
-                ],
-                "expected": [
-                    ""
-                ]
-            }
-        },
-        "$__mpe_code": {
-            "position": {
-                "x": 6985,
-                "y": 282
-            }
-        }
-    },
     "每日活动作战_识别进度": {
         "recognition": {
             "type": "OCR",
@@ -682,37 +562,6 @@
             }
         }
     },
-    "每日活动作战_跳过作战": {
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    1054,
-                    633,
-                    140,
-                    62
-                ],
-                "expected": [
-                    "全部领取"
-                ]
-            }
-        },
-        "action": {
-            "type": "Click"
-        },
-        "focus": {
-            "Node.Recognition.Succeeded": "> 活动关卡成就已完成，领取奖励后结束"
-        },
-        "next": [
-            "每日活动作战_周期记录"
-        ],
-        "$__mpe_code": {
-            "position": {
-                "x": 6126,
-                "y": 812
-            }
-        }
-    },
     "每日活动作战_返回活动界面": {
         "recognition": {
             "type": "TemplateMatch",
@@ -727,14 +576,13 @@
         },
         "repeat": 2,
         "repeat_delay": 800,
-        "post_delay": 1500,
         "next": [
             "每日活动作战_战斗结束"
         ],
         "$__mpe_code": {
             "position": {
-                "x": 8549,
-                "y": 526
+                "x": 6642,
+                "y": 834
             }
         }
     },
@@ -743,10 +591,10 @@
             "type": "OCR",
             "param": {
                 "roi": [
-                    323,
-                    492,
-                    244,
-                    90
+                    113,
+                    503,
+                    198,
+                    84
                 ],
                 "expected": [
                     "成就"
@@ -757,15 +605,15 @@
             "type": "Click"
         },
         "focus": {
-            "Node.Recognition.Succeeded": "> 进入成就界面"
+            "Node.Recognition.Succeeded": " > 进入成就界面"
         },
         "next": [
             "每日活动作战_领取今日奖励"
         ],
         "$__mpe_code": {
             "position": {
-                "x": 6853,
-                "y": 1179
+                "x": 5597,
+                "y": 1292
             }
         }
     },
@@ -774,13 +622,13 @@
             "type": "OCR",
             "param": {
                 "roi": [
-                    50,
-                    371,
-                    243,
-                    111
+                    989,
+                    493,
+                    176,
+                    90
                 ],
                 "expected": [
-                    "战斗"
+                    "战"
                 ],
                 "order_by": "Vertical",
                 "index": -1
@@ -790,15 +638,15 @@
             "type": "Click"
         },
         "focus": {
-            "Node.Recognition.Succeeded": "> 进入作战界面"
+            "Node.Recognition.Succeeded": " > 进入作战界面"
         },
         "next": [
-            "每日活动作战_确保关卡列表"
+            "每日活动作战_确保微微辣"
         ],
         "$__mpe_code": {
             "position": {
-                "x": 7200,
-                "y": 523
+                "x": 5596,
+                "y": 756
             }
         }
     },
@@ -816,8 +664,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 8285,
-                "y": 526
+                "x": 6378,
+                "y": 834
             }
         }
     },
@@ -834,8 +682,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 5311,
-                "y": 544
+                "x": 5312,
+                "y": 541
             }
         }
     },
@@ -862,15 +710,15 @@
         "repeat_delay": 400,
         "post_delay": 400,
         "focus": {
-            "Node.Recognition.Succeeded": "> 领取今日奖励"
+            "Node.Recognition.Succeeded": " > 领取今日奖励"
         },
         "next": [
             "每日活动作战_检查领取时进度"
         ],
         "$__mpe_code": {
             "position": {
-                "x": 7118,
-                "y": 1180
+                "x": 5862,
+                "y": 1293
             }
         }
     },
@@ -882,8 +730,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 6574,
-                "y": 1181
+                "x": 5318,
+                "y": 1294
             }
         }
     },
@@ -895,8 +743,8 @@
         ],
         "$__mpe_code": {
             "position": {
-                "x": 7936,
-                "y": 1180
+                "x": 6680,
+                "y": 1293
             }
         }
     },
@@ -934,7 +782,7 @@
         },
         "timeout": 3000,
         "focus": {
-            "Node.Recognition.Succeeded": "> 领取黄铁矿金库"
+            "Node.Recognition.Succeeded": " > 领取黄铁矿金库"
         },
         "next": [
             "每日活动作战_确定领取"
