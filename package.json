@@ -13,10 +13,12 @@
     "resolutions": {
         "@modelcontextprotocol/sdk": "1.32.2",
         "body-parser": "2.4.0",
+        "cross-spawn": "7.1.2",
         "http-cache-semantics": "4.3.0",
         "hono": "4.13.17",
         "ip-address": "10.7.6",
         "**/node-gyp/tinyglobby": "npm:glob@14.0.6",
+        "tar": "8.1.3",
         "undici": "6.29.1",
         "zod": "4.6.7"
     },
