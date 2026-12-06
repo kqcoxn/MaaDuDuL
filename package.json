@@ -57,7 +57,7 @@
         "format:py": "uv run --frozen ruff format .",
         "reset": "git reset --soft HEAD~1"
     },
-    "version": "1.7.0",
+    "version": "1.7.1",
     "type": "module",
     "prettier": {
         "plugins": [

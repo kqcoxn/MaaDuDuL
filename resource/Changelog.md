@@ -1,15 +1,12 @@
-# v1.7.0
+# v1.7.1
 
-> 2026.12.05
+> 2026.12.06
 
 ## 主要内容
 
-- **更新适配**
-    - ⚖️有罪！英雄审判日
 - **问题修复**
-    - 修复国际服繁中登录后播放新内容介绍动画时未能识别右上角「SKIP」按钮导致启动超时的问题（@[ZerooNight](https://github.com/ZerooNight)）
-    - 修复国际服繁中资源下载完成后停留在「馬上出發！」画面未能自动点击进入游戏的问题（@[ZerooNight](https://github.com/ZerooNight)）
-    - 修复国际服繁中圣团巡礼点击世界树直接弹出额外奖励、关闭后返回教团总览导致无法继续收获世界树的问题（@[ZerooNight](https://github.com/ZerooNight)）
+    - 修复每日活动作战开启「次数成就完成后停止作战」选项后任务立即失败的问题（@[ZerooNight](https://github.com/ZerooNight)）
+    - 补齐活动流程遗漏的历史修复（@[ZerooNight](https://github.com/ZerooNight)）
 
 > 更多日志与累积更新请查看 [Github Release](https://github.com/kqcoxn/MaaDuDuL/releases)
 
