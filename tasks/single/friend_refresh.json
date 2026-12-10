@@ -7,7 +7,8 @@
 			"description": "$Resource/descs/single/friend_refresh.md",
 			"resource": [
 				"cn",
-				"en"
+				"en",
+				"zh_hant"
 			],
 			"group": [
 				"independent"
