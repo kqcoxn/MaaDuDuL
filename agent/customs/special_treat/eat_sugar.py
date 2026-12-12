@@ -771,8 +771,11 @@ STAMINA_PER_FIGHT = 10
 STAMINA_NODE = "购买糖果_识别顶部体力"
 # 单次读取最多扫几遍（单次读数不可信，按多读一致性判定）
 STAMINA_READS = 3
-# 红糖容量上限：超过它的读数一律判为无效（例如把别的文字读成 15354）
+# 红糖容量上限与合理下限：
+# 上限超过 STAMINA_CAP 的读数一律判无效（如把别的文字读成 15354）；
+# 上限低于 STAMINA_MIN_CAP 同样无效，避免把 3/5、10/10 这类次数文本当成体力
 STAMINA_CAP = 999
+STAMINA_MIN_CAP = 50
 # 双取字框交叉读取：宽框（左余量与右侧都放宽，容下三位数字+斜杠+三位数字+加号）与常规框
 STAMINA_BALL_ROI_WIDE = (-16, 16, 220, 48)
 # 读数失败现场转储目录（相对项目根，已被 .gitignore 的 debug/ 覆盖）
@@ -787,12 +790,17 @@ STAMINA_GATE_WAIT = 0.4
 _PROBE: dict = {}
 
 
-# 锚点参数：顶部横带高度、红球簇宽度范围、红球右边界到数字的偏移与取字框（1280 基准）
-STAMINA_BAND_HEIGHT = 60
+# 锚点参数（1280 基准）：顶部红球所在垂直带、搜索水平区间、红球簇尺寸与像素面积门槛、
+# 以及红球右边界到数字的偏移与取字框。
+# 实测三个页面红糖球均落在 y=17..52、宽约 36px、面积约 980px：
+#   冒险页 x=476..512、主界面 x=547..583、关卡页 x=661..697。
+# 限定 x∈[420, 820] 与 y∈[14, 58] 可避开主界面左上角头像/等级/看板娘头发及右侧金币/徽标。
+STAMINA_BAND_Y = (14, 58)
+STAMINA_BALL_X_MIN = 420
+STAMINA_BALL_X_MAX = 820
 STAMINA_BALL_WIDTH = (20, 60)
-# 只在顶栏左段找球：实测糖果球右边界 512（冒险页）~701（关卡页），
-# 右侧真正的红色徽标在 1100 之后，取 900 兼顾覆盖与排除
-STAMINA_BALL_X_MAX = 900
+STAMINA_BALL_COL_MIN = 8
+STAMINA_BALL_AREA_MIN = 400
 STAMINA_BALL_ROI = (4, 24, 120, 34)
 # 锚点失败时的兜底取字框：主界面、关卡页
 # 关卡页顶栏因左侧有返回箭头+标题而整体右移，取字框要相应右挪
@@ -819,66 +827,80 @@ def find_red_ball(img: np.ndarray) -> int | None:
     """在顶部横带里定位红色糖果球，返回其右边界 x（1280 基准）。
 
     红糖就是那颗红球，球右边的数字就是体力；球会随页面整体移动，
-    所以用球做锚点比固定 ROI 可靠。只在左半屏找，避免把右侧的红色角标
-    当成糖果球（实测球右边界主界面 583、关卡页 697，右侧徽标都在 1100 之后）。
+    所以用球做锚点比固定 ROI 可靠。仅在顶栏中部（x∈[420, 820], y∈[14, 58]）
+    按 BGR→RGB 查找红色实心簇，避开主界面左上角头像/等级条/立绘与右侧金币/紫糖/角标。
 
     Args:
-        img：当前截图
+        img：当前截图（MaaFramework 提供的 BGR 图像）
 
     Returns:
         int | None：红球右边界，找不到时返回 None
     """
+    if img.ndim != 3 or img.shape[2] < 3:
+        return None
     scale = img.shape[1] / 1280
-    band = np.asarray(img[: round(STAMINA_BAND_HEIGHT * scale)], dtype=np.int16)
-    band = band[:, : min(band.shape[1], round(STAMINA_BALL_X_MAX * scale))]
+    if scale <= 0:
+        return None
+    y1 = round(STAMINA_BAND_Y[0] * scale)
+    y2 = min(img.shape[0], round(STAMINA_BAND_Y[1] * scale))
+    x1 = round(STAMINA_BALL_X_MIN * scale)
+    x2 = min(img.shape[1], round(STAMINA_BALL_X_MAX * scale))
+    band = np.asarray(img[y1:y2, x1:x2, :3], dtype=np.int16)
     if band.size < 3:
         return None
 
-    # Maa 的截图是 BGR：先按原顺序试（RGB 输入可直接命中），不中再翻转通道重试。
-    # 不用「通道排序法」，实测它会把灰蓝元素也算成红，在真实 Maa 帧上多出 x≈15..74 的假簇。
-    for source in (band, band[:, :, ::-1]):
-        anchor = leftmost_ball(source, scale)
-        if anchor is not None:
-            return anchor
-    return None
+    # Maa 的截图是 BGR：先翻转成 RGB 再按红球掩码查找，避免把左上角蓝色头像或紫糖误判成红球
+    rgb = band[:, :, ::-1]
+    offset = leftmost_ball(rgb, scale)
+    if offset is None:
+        return None
+    return round(x1 / scale + offset)
 
 
 def red_mask(band: np.ndarray) -> np.ndarray:
-    """红色掩码（按 R/G/B 直取，调用方需保证通道顺序）。
+    """红色掩码（按 R/G/B 直取，调用方需保证输入为 RGB 顺序）。
+
+    收紧 R-G 与 R-B 差值以排除顶部浅粉色立绘头发与金黄色金币图标。
 
     Args:
-        band：顶部横带（RGB 或翻转后的 BGR）
+        band：顶部横带（RGB）
 
     Returns:
         np.ndarray：布尔掩码
     """
     red, green, blue = band[:, :, 0], band[:, :, 1], band[:, :, 2]
-    return (red > 150) & (red - green > 70) & (red - blue > 60)
+    return (red > 160) & (red - green > 95) & (red - blue > 80)
 
 
 def leftmost_ball(band: np.ndarray, scale: float) -> int | None:
-    """取最左侧宽度落在糖果球区间的红色簇右边界。
+    """取最左侧宽度与面积均落在糖果球区间的红色簇右边界（相对 band 左缘，1280 基准）。
 
     Args:
-        band：顶部横带
+        band：顶部横带（RGB）
         scale：截图宽度与 1280 的比例
 
     Returns:
-        int | None：红球右边界（1280 基准），没有合格簇时返回 None
+        int | None：红球相对右边界（1280 基准），没有合格簇时返回 None
     """
-    hits = red_mask(band).sum(axis=0) > 0
+    mask = red_mask(band)
+    col_min = max(1, round(STAMINA_BALL_COL_MIN * scale))
+    area_min = STAMINA_BALL_AREA_MIN * (scale**2)
+    hits = mask.sum(axis=0) >= col_min
+
     start = None
     for index, hit in enumerate(hits):
         if hit and start is None:
             start = index
         elif not hit and start is not None:
             width = (index - start) / scale
-            if STAMINA_BALL_WIDTH[0] <= width <= STAMINA_BALL_WIDTH[1]:
+            area = int(mask[:, start:index].sum())
+            if STAMINA_BALL_WIDTH[0] <= width <= STAMINA_BALL_WIDTH[1] and area >= area_min:
                 return round(index / scale)
             start = None
     if start is not None:
         width = (len(hits) - start) / scale
-        if STAMINA_BALL_WIDTH[0] <= width <= STAMINA_BALL_WIDTH[1]:
+        area = int(mask[:, start:].sum())
+        if STAMINA_BALL_WIDTH[0] <= width <= STAMINA_BALL_WIDTH[1] and area >= area_min:
             return round(len(hits) / scale)
     return None
 
@@ -896,9 +918,10 @@ def display_text(raw: str) -> str:
 def parse_stamina(text: str) -> int | None:
     """从「当前/上限」文本里取出当前体力。
 
-    采纳条件：至少两个数字、上限大于 0、且两个值都不超过 STAMINA_CAP。
+    采纳条件：明确存在「当前/上限」斜杠分隔、无前导零、无小数点粘连、
+    上限落在 [STAMINA_MIN_CAP, STAMINA_CAP]、且当前值不超过 STAMINA_CAP。
     买糖后体力可超过显示上限（833/202 这类真实读数必须采纳），但不能超过容量上限；
-    单个数字（金币、叶子）或荒谬值（把弹窗里的文字读成 15.354,603 → 354603）一律拒绝。
+    单数字（金币、等级）、小数误读（1.96）、次数文本（3/5）或超限粘连一律拒绝。
 
     Args:
         text：OCR 原文
@@ -906,14 +929,16 @@ def parse_stamina(text: str) -> int | None:
     Returns:
         int | None：当前体力，不合规时返回 None
     """
-    tokens = re.findall(r"\d+", text.replace(",", ""))
-    if len(tokens) < 2:
+    raw = (text or "").replace(",", "")
+    matched = re.search(r"(?<![\d.])(\d+)\s*[/／]\s*(\d+)(?![\d.])", raw)
+    if not matched:
         return None
+    cur_str, cap_str = matched.group(1), matched.group(2)
     # 游戏里的数字不会有前导零（真实 2 显示 2，不会显示 02），出现 02/021 必是错读首位
-    if re.match(r"^0\d+", tokens[0]) or re.match(r"^0\d+", tokens[1]):
+    if re.match(r"^0\d+", cur_str) or re.match(r"^0\d+", cap_str):
         return None
-    current, cap = int(tokens[0]), int(tokens[1])
-    if cap <= 0 or current > STAMINA_CAP or cap > STAMINA_CAP:
+    current, cap = int(cur_str), int(cap_str)
+    if cap < STAMINA_MIN_CAP or cap > STAMINA_CAP or current > STAMINA_CAP:
         return None
     return current
 
