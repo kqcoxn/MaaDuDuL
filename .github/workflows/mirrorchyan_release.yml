@@ -18,11 +18,15 @@ jobs:
       matrix:
         os: [win, macos, linux]
         arch: [aarch64, x86_64]
+        include:
+          - os: android
+            arch: ''
+            filename: 'MaaDuDuL-*-android-universal.apk'
     steps:
       - uses: MirrorChyan/uploading-action@v1
         with:
           filetype: latest-release
-          filename: ${{ format('MaaDuDuL-{0}-{1}-*', matrix.os, matrix.arch) }}
+          filename: ${{ matrix.filename || format('MaaDuDuL-{0}-{1}-*', matrix.os, matrix.arch) }}
           mirrorchyan_rid: MaaDuDuL
           tag: ${{ inputs.tag }}
 
