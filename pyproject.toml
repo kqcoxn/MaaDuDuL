@@ -1,10 +1,10 @@
 [project]
 name = "maa-dudul"
-version = "1.7.1"
+version = "1.7.2"
 description = "MaaDuDuL MaaFW Agent project"
 requires-python = ">=3.11,<3.14"
 dependencies = [
-    "maafw==5.16.1",
+    "maafw==6.0.0",
 ]
 
 [dependency-groups]

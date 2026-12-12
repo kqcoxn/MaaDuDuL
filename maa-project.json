@@ -35,7 +35,7 @@
     },
     "maafw": {
         "channel": "stable",
-        "version": "5.16.1"
+        "version": "6.0.0"
     },
     "network": {
         "mode": "auto"
@@ -44,7 +44,7 @@
         "displayName": "MaaDuDuL",
         "initialTemplate": "agent",
         "slug": "maa-dudul",
-        "version": "1.7.1",
+        "version": "1.7.2",
         "github": "https://github.com/kqcoxn/MaaDuDuL",
         "interfaceUnmanaged": true
     },
@@ -82,7 +82,7 @@
         "mfa": {
             "channel": "stable",
             "enabled": true,
-            "version": "v2.16.4"
+            "version": "v2.16.6"
         }
     },
     "schemaVersion": 2,
@@ -99,17 +99,17 @@
         "node": "22",
         "nodeMinimum": "22.13",
         "yarn": "1.22.22",
-        "cmp": "3.7.4",
+        "cmp": "3.9.1",
         "pythonRuntime": {
             "windows": "3.13.17",
             "standalone": "3.13.18",
-            "standaloneRelease": "20261026"
+            "standaloneRelease": "20261211"
         },
         "android": {
             "appRepository": "Aliothmoon/MaaFwApp",
-            "appRef": "f29a0b0d5e5ebdc845368f0e98e8104911765c1a",
+            "appRef": "1736e50deef562dc7bc0addf7c232a64897b55ac",
             "agentCoreRepository": "Aliothmoon/MaaAgentCoreAndroid",
-            "agentCoreTag": "3.13.15-maafw5.16.0",
+            "agentCoreTag": "3.13.15-maafw5.16.1",
             "agentPython": "3.13.15",
             "ndk": "28.2.13676358",
             "buildPython": "3.13",

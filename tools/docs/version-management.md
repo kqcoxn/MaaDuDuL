@@ -57,11 +57,28 @@ Package Smoke 仅支持手动触发，日常提交和 PR 不执行打包 smoke�
 
 普通第三方 Node/Python 库依赖继续由 package.json、pyproject.toml 及各自锁文件管理，GitHub Actions 的 `uses:` 版本继续留在工作流中。这里统一的是项目、Maa 运行库及显式构建工具链版本，没有把所有依赖再复制一份进 manifest。
 
-Windows 内置 Python 固定为 3.13.17，Linux/macOS 固定为 3.13.18，使用 python-build-standalone release 20261026；它们的 minor 须与 recommendedPython 一致。Python 3.13.18 已进入仅源码发布阶段，没有官方 Windows 嵌入式包，因此不能直接把 Windows 下载版本同步为 3.13.18。Android 构建宿主 Python 和预编译内核 Python 分别维护，当前内核为 `3.13.15-maafw5.16.0`；APK 中的 MaaFramework binding/runtime 由 manifest 另行对齐到 5.16.1。
+Windows 内置 Python 固定为 3.13.17，Linux/macOS 固定为 3.13.18，使用 python-build-standalone release 20261211；它们的 minor 须与 recommendedPython 一致。Python 3.13.18 已进入仅源码发布阶段，没有官方 Windows 嵌入式包，因此不能直接把 Windows 下载版本同步为 3.13.18。Android 构建宿主 Python 和预编译内核 Python 分别维护，当前内核为 `3.13.15-maafw5.16.1`；APK 中的 MaaFramework binding/runtime 由 manifest 另行对齐到 6.0.0。
 
-## node-gyp 的 glob 依赖
+## 2026-12-12 依赖维护
 
-在 [CVE-2026-112366](https://github.com/advisories/GHSA-fc5q-39xc-vjpf) 有正式修复版之前，仅将 `node-gyp` 使用的 `tinyglobby` 解析为 `glob`。当前 `node-gyp` 只用它在 Windows 上查找 `build/*.sln` 和 `build/*.mk`。Yarn Classic 按别名提交审计，所以同时在 `devDependencies` 中以真实包名声明同一个 `glob` 版本。更新时同步这两处。上游修复并进入 `node-gyp` 的依赖树后，可一并移除这两项。
+- MaaFramework 与 Python binding：5.16.1 → [6.0.0](https://github.com/MaaXYZ/MaaFramework/releases/tag/v6.0.0)（提交 `eef3b7d052259603924e8079a87985ef9e9efbec`），同步 pyproject、uv.lock、requirements 及 Android requirements。六种桌面 wheel、六种桌面运行库与两种 Android 原生资产齐全。
+- MFAA：v2.16.4 → [v2.16.6](https://github.com/MaaXYZ/MFAAvalonia/releases/tag/v2.16.6)，已核实六种桌面平台/架构资产齐全。
+- MaaFwApp：`f29a0b0` → [`1736e50`](https://github.com/Aliothmoon/MaaFwApp/commit/1736e50deef562dc7bc0addf7c232a64897b55ac)（领先 90 commits）；`setup_maa_framework.py`、`build_agent_bundle.py` 与 `gradle.properties` 未变化，`build-logic` 新增 `verifyPiAssets` 校验 Android PI 资源目录非空（本项目三套资源目录均已包含文件）。
+- Android 内核：`3.13.15-maafw5.16.0` → [`3.13.15-maafw5.16.1`](https://github.com/Aliothmoon/MaaAgentCoreAndroid/releases/tag/3.13.15-maafw5.16.1)，解释器仍为 3.13.15，仓库构建配方与上版无代码差异，ARM64/x64 资产与官方 SHA-256 已核实。
+- Linux/macOS 内置 Python standalone release：`20261026` → `20261211`（Python 版本仍为 `3.13.18`，四平台 `install_only_stripped.tar.gz` 资产及 SHA-256 齐全）；Windows 嵌入式 Python 维持 `3.13.17`。
+- Node/Python 工具链：CMP `3.7.4` → `3.9.1`（仅升依赖，不重新生成模板）、`@nekosu/maa-tools` `1.3.1` → `1.4.3`（带入 `maa-pipeline-manager 1.3.1`、`maa-locale 1.4.0`、`maa-version-manager 2.0.0`）、`@nekosu/prettier-plugin-maafw-sort` `1.1.0` → `1.3.0`、`prettier` `3.9.10` → `3.10.2`、`ruff` `0.17.4` → `0.17.7`。
+- 清理过期 Yarn 决议：`@nekosu/maa-version-manager 2.0.0` 已移除 `node-gyp`/`tinyglobby` 依赖，随之移除规避 `CVE-2026-112366` 的 `glob` 与 `**/node-gyp/tinyglobby` 别名、`http-cache-semantics` 以及会强制降级上游要求的 `tar`/`undici` 全局 `resolutions`。
+- `assets/MaaCommonAssets` 子模块：`2327247` → [`dabcd46`](https://github.com/MaaXYZ/MaaCommonAssets/commit/dabcd4681ac990dc4361de26416d986abd80e4aa)（仅更新 OCR v6 README 文档，模型文件无变化）。
+
+### 兼容性与适配结论
+
+核对范围为 [MaaFramework 5.16.1 → 6.0.0 完整差异](https://github.com/MaaXYZ/MaaFramework/compare/v5.16.1...v6.0.0)，目标提交 `eef3b7d052259603924e8079a87985ef9e9efbec`。
+
+- **Schema 已适配**：四份上游 Schema 回源至 `v6.0.0` 提交并更新 `tools/schema/schema-manifest.json`（`interface`、`interface_config`、`pipeline` 有新增字段，`interface_import` 哈希不变），现有全部任务与 Pipeline 通过新 Schema 校验。
+- **C API 与 Custom 向后兼容**：C 头文件变更均为增量接口（`MaaCustomControllerCreate` 保持冻结并新增 `V2` / `FromLibrary`，`MaaStatusEnum` 新增 `MaaStatus_Cancelled = 6000`）；Python 侧 `custom_action.py`、`custom_recognition.py`、`agent/agent_server.py` 无破坏性改动，项目 Custom 代码不依赖硬编码状态值，无需改写。
+- **桌面 MFAA 与 Android 侧注意点**：MFAA `v2.16.6` 与 MaaFwApp `1736e50` 均发布于 MaaFramework 6.0.0 之前。MaaFwApp 的 `MaaRunner.kt` 以 `status == MaaStatus.SUCCEEDED` 判定成功、由 `stopped` 标志区分取消，遇到 `6000` 时仅在结束日志中显示为 `invalid(6000)`，不阻断运行；`library.py` 中 `align_binding.py` 的 Android 平台适配标记未变，继续自动对齐到 `6.0.0`。桌面与 Android 实际运行兼容性仍建议通过 Package Smoke 或手动触发对应工作流做实机/打包验证。
+
+验证结果：`yarn versions:sync`、`yarn run check`（版本一致性、Prettier 格式、全部 Interface/Task/Pipeline Schema）及 `node tools/audit.mjs`（0 high / 0 critical）均通过。未运行 `uv sync`、`yarn dev:install`、`yarn check:maa`、设备任务、跨平台构建或发布，未改动本地 `MFAAvalonia` 测试目录。
 
 ## 2026-11-15 依赖维护
 
