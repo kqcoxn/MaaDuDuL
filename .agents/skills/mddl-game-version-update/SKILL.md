@@ -65,9 +65,9 @@ description: 更新 MaaDuDuL 的游戏活动版本名称、强相关 emoji 图�
 ## 4. 联动检查与验证
 
 1. **旧版本残留排查**：检索旧活动名称与旧 emoji，确认 `locales/`、`tasks/`、`resource/descs*/`、`resource/Changelog.md` 与 `resource/zh_hant/` 均无遗漏。
-2. **按需提醒活动资源适配**（仅当本次同时涉及活动玩法/图片更新时核对）：
+2. **按需联动活动资源适配**（仅当本次同时涉及活动玩法/图片更新时，遵循 `mddl-activity-daily-adapt` 核对）：
    - 入口图标 `resource/base/image/activity/entry/main.png`（及备用入口图）；
-   - `每日活动作战.json` 中的关卡入口、按钮 ROI 与点击坐标。
+   - `每日活动作战.json` 中的活动标题、弹窗屏蔽 ROI、关卡入口、按钮 ROI 与点击坐标。
 3. **静态检查**：
    - 执行 `yarn run check`，确认版本声明、格式及 Interface/Pipeline Schema 校验通过。
    - 可选执行 `yarn check:maa` 排查是否存在未知图片或未知任务引用（注意忽略仓库既有的重复路由提示，若发现新错误需明确报告）。
