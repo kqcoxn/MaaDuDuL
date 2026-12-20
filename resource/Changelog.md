@@ -1,11 +1,11 @@
-# v1.8.0
+# v1.8.1
 
-> 2026.12.18
+> 2026.12.20
 
 ## 主要内容
 
-- **更新适配**
-    - 🎉祝福与慰藉的派对
+- **问题修复**
+    - 修复国际服繁中「每日活动作战」因新活动标题为「派對中的祝福與安慰」导致无法识别继续的问题，并同步更新繁中界面文案（@[ZerooNight](https://github.com/ZerooNight)）
 
 > 更多日志与累积更新请查看 [Github Release](https://github.com/kqcoxn/MaaDuDuL/releases)
 
