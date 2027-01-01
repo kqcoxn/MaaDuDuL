@@ -57,7 +57,13 @@ Package Smoke 仅支持手动触发，日常提交和 PR 不执行打包 smoke�
 
 普通第三方 Node/Python 库依赖继续由 package.json、pyproject.toml 及各自锁文件管理，GitHub Actions 的 `uses:` 版本继续留在工作流中。这里统一的是项目、Maa 运行库及显式构建工具链版本，没有把所有依赖再复制一份进 manifest。
 
-Windows 内置 Python 固定为 3.13.17，Linux/macOS 固定为 3.13.18，使用 python-build-standalone release 20261211；它们的 minor 须与 recommendedPython 一致。Python 3.13.18 已进入仅源码发布阶段，没有官方 Windows 嵌入式包，因此不能直接把 Windows 下载版本同步为 3.13.18。Android 构建宿主 Python 和预编译内核 Python 分别维护，当前内核为 `3.13.15-maafw5.16.1`；APK 中的 MaaFramework binding/runtime 由 manifest 另行对齐到 6.0.0。
+Windows 内置 Python 固定为 3.13.17，Linux/macOS 固定为 3.13.18，使用 python-build-standalone release 20261211；它们的 minor 须与 recommendedPython 一致。Python 3.13.18 已进入仅源码发布阶段，没有官方 Windows 嵌入式包，因此不能直接把 Windows 下载版本同步为 3.13.18。Android 构建宿主 Python 和预编译内核 Python 分别维护，当前内核为 `3.13.15-maafw6.0.0`；APK 中的 MaaFramework binding/runtime 仍由 manifest 显式对齐到 6.0.0。
+
+## 2027-01-01 依赖维护
+
+- MFAA：v2.16.6 → [v2.18.0](https://github.com/MaaXYZ/MFAAvalonia/releases/tag/v2.18.0)（自 v2.17.1 起原生适配 MaaFramework 6.0.0），已核实六种桌面平台/架构资产齐全。
+- MaaFwApp：`1736e50` → [`ef25bed`](https://github.com/Aliothmoon/MaaFwApp/commit/ef25bedca10785e446d8c2d891390f23d6019df6)（领先 70 commits）；`setup_maa_framework.py`、`build_agent_bundle.py`、`build-logic` 与 `gradle.properties` 未变化，仅 `app/build.gradle.kts` 新增 `androidx.webkit` 与单测配置，兼容现有 `identity.init.gradle` 与 `pi-profile.yaml`。
+- Android 内核：`3.13.15-maafw5.16.1` → [`3.13.15-maafw6.0.0`](https://github.com/Aliothmoon/MaaAgentCoreAndroid/releases/tag/3.13.15-maafw6.0.0)，解释器仍为 `3.13.15`，构建配方无代码差异，ARM64/x64 资产齐全；CI 仍保留 `align_binding.py` 显式对齐。
 
 ## 2026-12-12 依赖维护
 

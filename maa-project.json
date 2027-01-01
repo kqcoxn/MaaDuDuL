@@ -82,7 +82,7 @@
         "mfa": {
             "channel": "stable",
             "enabled": true,
-            "version": "v2.16.6"
+            "version": "v2.18.0"
         }
     },
     "schemaVersion": 2,
@@ -107,9 +107,9 @@
         },
         "android": {
             "appRepository": "Aliothmoon/MaaFwApp",
-            "appRef": "1736e50deef562dc7bc0addf7c232a64897b55ac",
+            "appRef": "ef25bedca10785e446d8c2d891390f23d6019df6",
             "agentCoreRepository": "Aliothmoon/MaaAgentCoreAndroid",
-            "agentCoreTag": "3.13.15-maafw5.16.1",
+            "agentCoreTag": "3.13.15-maafw6.0.0",
             "agentPython": "3.13.15",
             "ndk": "28.2.13676358",
             "buildPython": "3.13",
