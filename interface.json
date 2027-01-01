@@ -5,7 +5,7 @@
     "title": "$project_title",
     "icon": "public/logo.png",
     "description": "$project_description",
-    "version": "v1.8.1",
+    "version": "v1.9.0",
     "welcome": "$project_welcome",
     "contact": "$project_contact",
     "license": "LICENSE",
