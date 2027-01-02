@@ -6,7 +6,8 @@
             "entry": "诡计骰子_开始",
             "description": "$Resource/descs/single/trick_dice.md",
             "resource": [
-                "cn"
+                "cn",
+                "zh_hant"
             ],
             "group": [
                 "independent"

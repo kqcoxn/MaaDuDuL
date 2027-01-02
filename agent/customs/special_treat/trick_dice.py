@@ -5,6 +5,7 @@
 """
 
 import re
+import zlib
 from dataclasses import dataclass
 from typing import Any
 
@@ -15,6 +16,7 @@ from maa.custom_action import CustomAction
 from maa.custom_recognition import CustomRecognition
 
 from agent.customs.maahelper import RecoHelper, Tasker
+from agent.customs.maahelper.i18n import current_locale
 from agent.customs.utils import Prompter
 
 from .trick_dice_strategy import ALL_CATEGORIES, LABELS, DiceDecision, DiceSolver, score_hand
@@ -50,6 +52,8 @@ class _SheetState:
 
 _states: dict[int, _SheetState] = {}
 _solver: DiceSolver | None = None
+# 同一张截图会依次用于收起说明、计分、保留、技能和投掷的判断，重复 OCR 会耗掉大半回合时间。
+_reco_cache: dict[tuple[Any, ...], RecoHelper] = {}
 
 
 def _get_solver() -> DiceSolver:
@@ -70,9 +74,20 @@ def _reject(state: _SheetState, reason: str) -> CustomRecognition.AnalyzeResult:
 
 
 def _recognize(context: Context, image: np.ndarray, node: str, override: dict[str, Any] | None = None) -> RecoHelper:
+    key = (image.shape, zlib.crc32(image.tobytes()), node, repr(override))
+    if key in _reco_cache:
+        return _reco_cache[key]
     helper = RecoHelper(context)
     helper.screencap = image
-    return helper.recognize(node, override or {})
+    helper.recognize(node, override or {})
+    # 只缓存命中的结果：未命中可能是任务停止造成的，同样的画面仍须重新识别。
+    if helper.hit:
+        if len(_reco_cache) >= 32:
+            _reco_cache.clear()
+        # 调用方只读取识别结果，不保留整张截图。
+        helper.screencap = None
+        _reco_cache[key] = helper
+    return helper
 
 
 def _board(context: Context, image: np.ndarray) -> bool:
@@ -123,7 +138,10 @@ def _tooltip_rows(image: np.ndarray) -> set[str]:
     covered = set()
     for label, y in ROWS:
         cell = image[y - 15 : y + 16, 172:283, :3]
-        white = (cell[..., 2] > 240) & (cell[..., 1] > 220) & (cell[..., 0] > 190)
+        b, g, r = cell[..., 0], cell[..., 1], cell[..., 2]
+        white = (r > 240) & (g > 220) & (b > 190)
+        # 国际服的气泡是半透明的，盖在绿色胶囊上会变成淡绿色（约 210,242,208）。
+        white |= (g > 225) & (r > 185) & (b > 185) & (g > r)
         # 万能点数的绿色胶囊可能盖住气泡右半边；左侧仍有连续的白底。
         # 普通计分底色不满足白色条件，胶囊数字也不会出现在左侧区域。
         if white.mean() > 0.3 or white[:, :38].mean() > 0.4:
@@ -137,6 +155,8 @@ def _request_clear(state: _SheetState, image: np.ndarray) -> None:
 
 def _scores(context: Context, image: np.ndarray) -> list[tuple[int, str, tuple[int, int, int, int]]]:
     candidates = []
+    # 国际服的胶囊数字紧跟在头像右侧，比国服靠左，笔画也较细。
+    wild_left, wild_white = (53, 200) if current_locale(context) == "zh_hant" else (73, 235)
     covered = _tooltip_rows(image)
     for label, y in ROWS:
         if label in covered:
@@ -151,8 +171,8 @@ def _scores(context: Context, image: np.ndarray) -> list[tuple[int, str, tuple[i
         target_mask = gold
         # 绿色埃尔芬预览胶囊右侧为可替换后的总分，避开左侧头像图标。
         if ((g > r * 1.1) & (g > b * 1.1)).sum() > 60:
-            white = (r > 235) & (g > 235) & (b > 235)
-            white[:, :73] = False
+            white = (r > wild_white) & (g > wild_white) & (b > wild_white)
+            white[:, :wild_left] = False
             wild_value = _number(context, white)
             if wild_value is not None and wild_value >= (value or 0):
                 value = wild_value
@@ -322,6 +342,8 @@ class TrickDiceInit(CustomAction):
             ):
                 if not context.clear_hit_count(f"诡计骰子_{name}"):
                     return False
+            # 仅国际服覆盖层有此节点，国服清除失败属正常情况。
+            context.clear_hit_count("诡计骰子_重新匹配")
             _get_solver()
             return True
         except Exception as error:
